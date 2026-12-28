@@ -1,166 +1,722 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nalar 200</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .card { max-width: 480px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 20px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge { background: #334155; padding: 6px 10px; border-radius: 999px; font-size: 13px; }
-    .hearts { margin: 14px 0; font-size: 18px; font-weight: 600; }
-    .prompt { font-size: 18px; line-height: 1.4; margin: 16px 0; }
-    .opt { width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 15px; cursor: pointer; }
-    .opt:disabled { opacity: 0.5; }
-    .feedback { min-height: 24px; color: #93c5fd; font-size: 14px; margin-top: 8px; }
-    .btn { width: 100%; padding: 12px; border-radius: 10px; border: 0; background: #22c55e; color: #052e16; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 20px; }
-    .modal-bg.show { display: flex; }
-    .modal { background: #1e293b; padding: 20px; border-radius: 16px; max-width: 380px; width: 100%; }
-    .bar { height: 8px; background: #334155; border-radius: 999px; overflow: hidden; margin: 12px 0; }
-    .bar > div { height: 100%; width: 0%; background: #22c55e; transition: width 0.2s linear; }
-    .row { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #64748b; background: transparent; color: #e2e8f0; cursor: pointer; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Nalar 200 - Kuis Jebakan</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --bad: #ef4444;
+    --warn: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); overflow: hidden;
+  }
+
+  /* Opening / Splash Screen */
+  .splash {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 70%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .splash.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
+  .logo-box {
+    width: 96px; height: 96px; border-radius: 26px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; margin-bottom: 18px;
+    box-shadow: 0 12px 35px rgba(56,189,248,.45);
+    animation: float 2.4s ease-in-out infinite;
+  }
+  .splash h1 {
+    margin: 0; font-size: 38px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff, #7dd3fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: popIn .6s ease both;
+  }
+  .splash p {
+    margin: 8px 0 30px; font-size: 14px; color: #cbd5e1;
+    animation: fadeUp .7s ease .15s both;
+  }
+  .play-btn {
+    border: none; border-radius: 99px; padding: 15px 46px;
+    font-size: 18px; font-weight: 900; letter-spacing: .8px; color: #0f172a;
+    background: linear-gradient(135deg, #38bdf8, #22d3ee);
+    box-shadow: 0 8px 25px rgba(56,189,248,.45); cursor: pointer;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  .play-btn:active { transform: scale(.94); }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(.75); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  @keyframes winGlow {
+    0% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+    50% { box-shadow: 0 0 32px rgba(34,197,94,.55); }
+    100% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+  }
+
+  .app {
+    display: flex; flex-direction: column; height: 100%; max-width: 520px; margin: 0 auto;
+    padding: 14px 16px 20px; position: relative;
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(30,41,59,.92); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+  }
+  .lvl-badge {
+    font-weight: 800; font-size: 14px; cursor: pointer; padding: 4px 8px; border-radius: 8px;
+    background: rgba(56,189,248,.12); color: var(--accent); display: inline-block;
+  }
+  .tier { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .right-top { display: flex; align-items: center; gap: 8px; }
+  .hearts { font-size: 15px; letter-spacing: 1px; }
+  .sound-btn {
+    border: 1px solid rgba(255,255,255,.15); background: rgba(15,23,42,.6);
+    color: #fff; border-radius: 10px; width: 34px; height: 34px;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .stage {
+    flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px; padding: 20px 16px; display: flex; flex-direction: column;
+    justify-content: space-between; position: relative; overflow: hidden;
+  }
+  .stage.enter { animation: fadeUp .32s ease both; }
+  .stage.shake { animation: shake .38s ease; border-color: rgba(239,68,68,.7); }
+  .stage.win { animation: winGlow .6s ease; border-color: rgba(34,197,94,.7); }
+  .q-wrap { text-align: center; margin-top: 6px; }
+  .q-text { font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--text); }
+  .q-text .secret { cursor: pointer; display: inline; border-radius: 6px; padding: 0 2px; }
+  .q-text .secret:active { background: rgba(56,189,248,.35); }
+  .arena {
+    flex: 1; position: relative; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 12px; margin: 16px 0;
+  }
+  .choices { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    border: none; border-radius: 14px; padding: 14px 12px; font-size: 15px; font-weight: 700;
+    color: var(--text); background: #334155; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,.35); transition: transform .08s, background .15s;
+  }
+  .btn:active { transform: translateY(2px) scale(.97); }
+  .btn.primary { background: #0284c7; }
+  .btn.warn { background: #d97706; }
+  .btn.ok { background: #16a34a; }
+  .hint-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .hint-btn {
+    background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .skip-btn {
+    background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid rgba(148,163,184,.25);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .cover-box {
+    position: absolute; width: 170px; height: 90px; border-radius: 16px;
+    background: linear-gradient(135deg, #475569, #334155);
+    border: 2px dashed rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: #e2e8f0;
+    touch-action: none; cursor: grab; z-index: 5;
+    box-shadow: 0 10px 25px rgba(0,0,0,.45);
+  }
+  .hidden-target {
+    width: 150px; height: 70px; border-radius: 14px;
+    background: #16a34a; color: #fff; font-weight: 800; font-size: 16px;
+    border: none; cursor: pointer; z-index: 2;
+  }
+  .runaway-btn {
+    position: absolute; padding: 14px 20px; border-radius: 14px;
+    background: #0284c7; color: #fff; font-weight: 800; font-size: 15px;
+    border: none; box-shadow: 0 4px 0 rgba(0,0,0,.35); z-index: 4;
+    transition: transform .18s ease-out;
+  }
+  .hold-wrap { width: 210px; text-align: center; }
+  .hold-bar {
+    width: 100%; height: 12px; background: #0f172a; border-radius: 99px;
+    overflow: hidden; margin-top: 12px; border: 1px solid rgba(255,255,255,.15);
+  }
+  .hold-fill { width: 0%; height: 100%; background: var(--ok); transition: width .05s linear; }
+  .confetti {
+    position: fixed; top: 0; width: 9px; height: 9px; border-radius: 2px;
+    pointer-events: none; z-index: 90; animation: fall 1.2s linear forwards;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: rgba(15,23,42,.96); color: #fff; padding: 10px 16px;
+    border-radius: 99px; font-size: 13px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,.15); z-index: 50;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+    max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(2,6,23,.82);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60;
+  }
+  .modal.show { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 360px; background: var(--card); border-radius: 20px;
+    padding: 22px 18px; text-align: center; border: 1px solid rgba(255,255,255,.12);
+    animation: popIn .22s ease;
+  }
+  .modal-card h2 { margin: 0 0 8px; font-size: 22px; }
+  .modal-card p { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .lvl-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    max-height: 280px; overflow-y: auto; margin: 12px 0;
+  }
+  .lvl-item {
+    padding: 10px 0; border-radius: 10px; font-size: 13px; font-weight: 800;
+    background: #334155; color: #fff; border: none; cursor: pointer;
+  }
+  .lvl-item.done { background: #16a34a; }
+  .lvl-item.cur { outline: 2px solid var(--accent); }
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="top">
-      <strong>Nalar 200</strong>
-      <span class="badge" id="tierBadge">Lv.1 • Mudah</span>
-    </div>
-    <div class="hearts" id="heartsText">Kesempatan: ♥♥♥♥♥ (5/5)</div>
-    <div class="prompt" id="promptText"></div>
-    <div id="optionsBox"></div>
-    <div class="feedback" id="feedbackText"></div>
-    <button class="btn" id="restartBtn" style="display:none;" onclick="restartGame()">Main Lagi</button>
-  </div>
 
-  <div class="modal-bg" id="adModal">
-    <div class="modal">
-      <strong>5 Hati Habis</strong>
-      <p id="adDesc" style="font-size:14px;color:#cbd5e1;">Tonton iklan simulasi singkat untuk memulihkan 5 hati.</p>
-      <div class="bar"><div id="adBar"></div></div>
-      <div class="row">
-        <button class="ghost" id="closeAdBtn" onclick="closeAd()">Nanti Saja</button>
-        <button class="btn" id="watchAdBtn" style="margin:0;flex:1;" onclick="startAd()">Nonton (+5 Hati)</button>
-      </div>
+<!-- Opening Screen -->
+<div id="splash" class="splash">
+  <div class="logo-box">🧠</div>
+  <h1>NALAR 200</h1>
+  <p>100 Level Kuis Jebakan &amp; Logika Nyleneh</p>
+  <button id="startBtn" class="play-btn">▶ MAIN</button>
+</div>
+
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div id="lvlBadge" class="lvl-badge">Level 1 / 100</div>
+      <div id="tierLabel" class="tier">Mudah</div>
+    </div>
+    <div class="right-top">
+      <div id="heartsEl" class="hearts">❤️❤️❤️❤️❤️</div>
+      <button id="soundBtn" class="sound-btn" aria-label="Suara">🔊</button>
     </div>
   </div>
 
-  <script>
-    const MAX_HEARTS = 5;
-    const questions = [
-      { level: 1, prompt: "Berapa huruf 'A' pada kata: 'NALAR'?", options: ["1", "2", "3", "0"], answer: 1, roast: "Hitung pelan-pelan: N-A-L-A-R." },
-      { level: 2, prompt: "Mana yang lebih berat: 1 kg kapas atau 1 kg batu?", options: ["Batu", "Kapas", "Sama saja", "Tergantung angin"], answer: 2, roast: "Satu kilo tetap satu kilo." },
-      { level: 11, prompt: "Menyalip posisi ke-2 dalam lomba, sekarang kamu posisi berapa?", options: ["Ke-1", "Ke-2", "Ke-3", "Diskualifikasi"], answer: 1, roast: "Kamu ambil tempat dia, bukan nyalip yang terdepan." },
-      { level: 31, prompt: "Jam dinding mati total. Berapa kali jarumnya benar dalam sehari?", options: ["0 kali", "1 kali", "2 kali", "24 kali"], answer: 2, roast: "Jam mati tetap benar dua kali sehari." },
-      { level: 51, prompt: "Pilih yang paling jujur: 'Jawaban benar bukan ini'.", options: ["Ini", "Bukan ini", "Mungkin ini", "Skip"], answer: 1, roast: "Tier Ekstrem: baca kalimatnya sebagai petunjuk." }
-    ];
+  <div class="stage" id="stage">
+    <div class="q-wrap">
+      <div id="qText" class="q-text"></div>
+    </div>
+    <div class="arena" id="arena"></div>
+    <div class="hint-bar">
+      <button id="hintBtn" class="hint-btn">💡 Petunjuk</button>
+      <button id="menuBtn" class="skip-btn">📋 Pilih Level</button>
+    </div>
+  </div>
+</div>
 
-    let idx = 0, hearts = MAX_HEARTS, finished = false, adTimer = null;
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal">
+  <div class="modal-card" id="modalCard"></div>
+</div>
 
-    function getTier(lv) {
-      if (lv <= 10) return "Mudah";
-      if (lv <= 30) return "Menengah";
-      if (lv <= 50) return "Sulit";
-      return "Ekstrem";
-    }
+<script>
+const TOTAL_LEVELS = 100;
+const MAX_HEARTS = 5;
 
-    function render() {
-      const filled = "♥".repeat(hearts);
-      const empty = "♡".repeat(MAX_HEARTS - hearts);
-      document.getElementById("heartsText").textContent = `Kesempatan: ${filled}${empty} (${hearts}/${MAX_HEARTS})`;
+const STATE = {
+  level: parseInt(localStorage.getItem('nalar200_lvl') || '1', 10),
+  hearts: parseInt(localStorage.getItem('nalar200_hearts') || '5', 10),
+  unlocked: parseInt(localStorage.getItem('nalar200_unlocked') || '1', 10),
+  sound: localStorage.getItem('nalar200_sound') !== '0',
+};
+if (isNaN(STATE.level) || STATE.level < 1 || STATE.level > TOTAL_LEVELS) STATE.level = 1;
+if (isNaN(STATE.hearts) || STATE.hearts < 0 || STATE.hearts > MAX_HEARTS) STATE.hearts = MAX_HEARTS;
+if (isNaN(STATE.unlocked) || STATE.unlocked < 1) STATE.unlocked = 1;
 
-      const box = document.getElementById("optionsBox");
-      box.innerHTML = "";
-      const restartBtn = document.getElementById("restartBtn");
+function save() {
+  localStorage.setItem('nalar200_lvl', String(STATE.level));
+  localStorage.setItem('nalar200_hearts', String(STATE.hearts));
+  localStorage.setItem('nalar200_unlocked', String(STATE.unlocked));
+  localStorage.setItem('nalar200_sound', STATE.sound ? '1' : '0');
+}
 
-      if (finished) {
-        document.getElementById("tierBadge").textContent = "Selesai";
-        document.getElementById("promptText").textContent = `Kamu menamatkan draf Nalar 200 dengan sisa ${hearts} hati!`;
-        restartBtn.style.display = "block";
-        return;
-      }
+/* ====== AUDIO ENGINE (Musik & SFX tanpa file MP3) ====== */
+let actx = null;
+let bgmTimer = null;
+const MELODY = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 392.0];
+let noteIdx = 0;
 
-      restartBtn.style.display = "none";
-      const q = questions[idx];
-      document.getElementById("tierBadge").textContent = `Lv.${q.level} • ${getTier(q.level)}`;
-      document.getElementById("promptText").textContent = q.prompt;
+function ensureAudio() {
+  if (!actx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) actx = new AudioCtx();
+  }
+  if (actx && actx.state === 'suspended') actx.resume();
+}
 
-      q.options.forEach((opt, i) => {
-        const btn = document.createElement("button");
-        btn.className = "opt";
-        btn.textContent = opt;
-        btn.disabled = hearts === 0;
-        btn.onclick = () => submitAnswer(i);
-        box.appendChild(btn);
+function tone(freq, dur = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+  if (!STATE.sound || !actx) return;
+  const t = actx.currentTime + delay;
+  const osc = actx.createOscillator();
+  const gain = actx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(actx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+
+function startBgm() {
+  stopBgm();
+  if (!STATE.sound) return;
+  bgmTimer = setInterval(() => {
+    if (!STATE.sound || !actx) return;
+    tone(MELODY[noteIdx % MELODY.length], 0.22, 'triangle', 0.028);
+    noteIdx++;
+  }, 420);
+}
+function stopBgm() {
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+}
+
+const SFX = {
+  tap: () => tone(520, 0.06, 'sine', 0.06),
+  win: () => { tone(523, 0.1, 'triangle', 0.09, 0); tone(659, 0.1, 'triangle', 0.09, 0.09); tone(784, 0.22, 'triangle', 0.11, 0.18); },
+  bad: () => { tone(190, 0.16, 'sawtooth', 0.07, 0); tone(140, 0.22, 'sawtooth', 0.07, 0.12); },
+  hop: () => tone(680, 0.07, 'square', 0.04),
+};
+
+function burstConfetti() {
+  const colors = ['#38bdf8', '#22c55e', '#f59e0b', '#f472b6', '#a78bfa'];
+  for (let i = 0; i < 18; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = (0.9 + Math.random() * 0.6) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1600);
+  }
+}
+
+function getTier(lvl) {
+  if (lvl <= 10) return 'Mudah';
+  if (lvl <= 30) return 'Menengah';
+  if (lvl <= 50) return 'Sulit';
+  return 'Ekstrem';
+}
+
+const CORE_TRAPS = [
+  { type:'trick_text', q:'Klik kata <span class="secret" data-win="1">PALING KECIL</span> di bawah ini:', choices:['GAJAH','SEMUT','BUKIT','LAUT'], hint:'Jangan lihat pilihannya, ketuk kata yang diminta langsung di kalimat soal!' },
+  { type:'choice', q:'1 + 1 × 0 = ?', choices:['0','2','1','10'], ans:2, hint:'Perkalian dikerjakan lebih dulu daripada penjumlahan.' },
+  { type:'drag_cover', q:'Di mana tombol LANJUT yang asli?', cover:'GESER AKU', target:'LANJUT!', hint:'Tahan dan geser kotak penutupnya ke samping.' },
+  { type:'tap_multi', q:'Pecahkan telurnya dengan mengetuk 5 kali!', label:'🥚', count:5, hint:'Ketuk terus gambarnya sampai retak dan terbuka.' },
+  { type:'long_press', q:'Tahan tombol selama 1,5 detik untuk menang!', label:'TAHAN', hint:'Jangan diketuk sekali saja—tekan dan tahan!' },
+  { type:'runaway', q:'Tangkap tombol BENAR kalau bisa!', label:'BENAR', hops:3, hint:'Kejar terus, setelah 3 kali kabur dia akan menyerah.' },
+  { type:'choice', q:'Bulan apa yang punya 28 hari?', choices:['Februari','Desember','Semua bulan','Tidak ada'], ans:2, hint:'Setiap bulan pasti punya tanggal 28.' },
+  { type:'trick_badge', q:'Ketuk angka level saat ini untuk lanjut!', choices:['1','2','8','99'], hint:'Lihat pojok kiri atas layar.' },
+  { type:'choice', q:'Kalau 3 ekor kucing menangkap 3 tikus dalam 3 menit, berapa menit 1 kucing menangkap 1 tikus?', choices:['1 menit','3 menit','9 menit','6 menit'], ans:1, hint:'Kerjanya barengan, bukan antre.' },
+  { type:'drag_cover', q:'Cari kucing yang sembunyi!', cover:'📦 KARDUS', target:'🐱 KETEMU!', hint:'Geser kardusnya!' },
+  { type:'choice', q:'Ayah Budi punya 4 anak: Andi, Bima, Caca, dan ...?', choices:['Dodi','Eko','Budi','Roni'], ans:2, hint:'Baca lagi siapa ayah mereka.' },
+  { type:'tap_multi', q:'Bangunkan dia! Ketuk 7 kali!', label:'😴', count:7, hint:'Jangan menyerah di ketukan ke-3.' },
+  { type:'trick_text', q:'JANGAN klik tombol apa pun, klik saja kata <span class="secret" data-win="1">SINI</span>!', choices:['LANJUT','OK','START','MULAI'], hint:'Ada kata rahasia yang bisa diketuk di teks soal.' },
+  { type:'long_press', q:'Isi ulang daya sampai penuh (tahan)!', label:'⚡ ISI DAYA', hint:'Tahan sampai bar hijau penuh.' },
+  { type:'choice', q:'Apa yang selalu naik tapi tidak pernah turun?', choices:['Harga','Umur','Lift','Pesawat'], ans:1, hint:'Setiap tahun bertambah satu.' },
+  { type:'runaway', q:'Klik tombol yang SANGAT SABAR ini:', label:'KLIK SAYA', hops:4, hint:'Dia cuma kabur 4 kali.' },
+  { type:'choice', q:'Dalam lomba lari, kamu menyalip orang di posisi ke-2. Kamu sekarang posisi?', choices:['Ke-1','Ke-2','Ke-3','Terakhir'], ans:1, hint:'Posisi orang yang kamu salip itu kamu ambil.' },
+  { type:'drag_cover', q:'Buka tutup panci biar matang!', cover:'🍲 TUTUP', target:'✅ MATANG', hint:'Geser tutup pancinya menjauh.' },
+  { type:'choice', q:'Mana yang lebih berat: 1 kg kapas atau 1 kg besi?', choices:['Besi','Kapas','Sama berat','Tergantung angin'], ans:2, hint:'Sama-sama 1 kg!' },
+  { type:'trick_text', q:'Pilih warna <span class="secret" data-win="1">HIJAU</span>!', choices:['MERAH','BIRU','KUNING','UNGU'], hint:'Tidak ada tombol hijau? Ketuk tulisannya!' },
+  { type:'tap_multi', q:'Pecahkan celengan untuk ambil koin (6 ketuk)!', label:'🐷', count:6, hint:'Ketuk terus sampai terbuka.' },
+  { type:'choice', q:'Apa yang punya banyak gigi tapi tidak bisa menggigit?', choices:['Buaya','Sisir','Hiu','Gergaji'], ans:1, hint:'Dipakai setiap pagi di rambut.' },
+  { type:'long_press', q:'Buka brankas rahasia dengan menahan tombol!', label:'🔒 TAHAN', hint:'Tahan 1,5 detik tanpa dilepas.' },
+  { type:'runaway', q:'Jangan sampai lolos! Tangkap kuncinya:', label:'🔑 KUNCI', hops:3, hint:'Sentuh sampai dia berhenti kabur.' },
+  { type:'choice', q:'Kata apa yang selalu salah di kamus?', choices:['Salah','Benar','Typo','Lupa'], ans:0, hint:'Secara harfiah, tulisannya ya S-A-L-A-H.' },
+];
+
+const LEVELS = [];
+for (let i = 1; i <= TOTAL_LEVELS; i++) {
+  if (i <= CORE_TRAPS.length) {
+    LEVELS.push(CORE_TRAPS[i - 1]);
+  } else {
+    const mode = i % 6;
+    if (mode === 0) {
+      const a = (i % 9) + 2;
+      const b = ((i * 3) % 7) + 2;
+      const right = a * b;
+      LEVELS.push({
+        type: 'choice',
+        q: `Hitung cepat: ${a} + ${b} × 0 + ${right} = ?`,
+        choices: [String(a + b), String(right), String(right + 1), '0'],
+        ans: 1,
+        hint: 'Ingat prioritas perkalian, hasilnya ' + right + '.'
+      });
+    } else if (mode === 1) {
+      LEVELS.push({
+        type: 'trick_text',
+        q: `Level ${i}: Jangan percaya tombol! Ketuk <span class="secret" data-win="1">KATA INI</span>.`,
+        choices: ['BENAR', 'SALAH', 'LANJUT', 'OK'],
+        hint: 'Ketuk tulisan yang bisa diklik di kalimat soal.'
+      });
+    } else if (mode === 2) {
+      LEVELS.push({
+        type: 'drag_cover',
+        q: `Level ${i}: Tombol aslinya ngumpet lagi!`,
+        cover: '🚧 PENGHALANG',
+        target: '🎯 KETEMU',
+        hint: 'Geser penghalangnya keluar area tengah.'
+      });
+    } else if (mode === 3) {
+      const cnt = 3 + (i % 5);
+      LEVELS.push({
+        type: 'tap_multi',
+        q: `Level ${i}: Hancurkan batu ini dengan ${cnt} ketukan!`,
+        label: '🪨',
+        count: cnt,
+        hint: `Harus diketuk persis ${cnt} kali.`
+      });
+    } else if (mode === 4) {
+      LEVELS.push({
+        type: 'long_press',
+        q: `Level ${i}: Jangan buru-buru! Tahan tombolnya sampai penuh.`,
+        label: '⏱️ TAHAN',
+        hint: 'Tekan dan jangan dilepas sampai bar hijau 100%.'
+      });
+    } else {
+      LEVELS.push({
+        type: 'runaway',
+        q: `Level ${i}: Kejar tombol yang kabur ini!`,
+        label: '🏃 KEJAR',
+        hops: 2 + (i % 3),
+        hint: 'Dia bakal capek sendiri setelah beberapa kali kabur.'
       });
     }
+  }
+}
 
-    function submitAnswer(i) {
-      if (hearts === 0 || finished) return;
-      const q = questions[idx];
-      const fb = document.getElementById("feedbackText");
-      if (i === q.answer) {
-        idx++;
-        if (idx >= questions.length) {
-          finished = true;
-          fb.textContent = "Semua soal di draf awal selesai!";
-        } else {
-          fb.textContent = `Mantap! Lanjut ke level ${questions[idx].level}.`;
-        }
+const elSplash = document.getElementById('splash');
+const elStartBtn = document.getElementById('startBtn');
+const elStage = document.getElementById('stage');
+const elLvl = document.getElementById('lvlBadge');
+const elTier = document.getElementById('tierLabel');
+const elHearts = document.getElementById('heartsEl');
+const elSoundBtn = document.getElementById('soundBtn');
+const elQ = document.getElementById('qText');
+const elArena = document.getElementById('arena');
+const elHintBtn = document.getElementById('hintBtn');
+const elMenuBtn = document.getElementById('menuBtn');
+const elToast = document.getElementById('toast');
+const elModal = document.getElementById('modal');
+const elModalCard = document.getElementById('modalCard');
+
+elSoundBtn.textContent = STATE.sound ? '🔊' : '🔇';
+elSoundBtn.onclick = () => {
+  ensureAudio();
+  STATE.sound = !STATE.sound;
+  save();
+  elSoundBtn.textContent = STATE.sound ? '🔊' : '🔇';
+  if (STATE.sound) startBgm(); else stopBgm();
+};
+
+elStartBtn.onclick = () => {
+  ensureAudio();
+  SFX.win();
+  elSplash.classList.add('hide');
+  setTimeout(() => { elSplash.style.display = 'none'; }, 460);
+  startBgm();
+  renderLevel();
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => elToast.classList.remove('show'), 1800);
+}
+
+function renderHearts() {
+  elHearts.textContent = '❤️'.repeat(STATE.hearts) + '🖤'.repeat(MAX_HEARTS - STATE.hearts);
+}
+
+function animateStage(cls) {
+  elStage.classList.remove('enter', 'shake', 'win');
+  void elStage.offsetWidth;
+  elStage.classList.add(cls);
+}
+
+function wrong(msg = 'Salah! Nyawa -1') {
+  SFX.bad();
+  animateStage('shake');
+  if (STATE.hearts <= 0) { showOutOfHearts(); return; }
+  STATE.hearts--;
+  save();
+  renderHearts();
+  showToast(msg);
+  if (STATE.hearts <= 0) showOutOfHearts();
+}
+
+function win() {
+  SFX.win();
+  burstConfetti();
+  animateStage('win');
+  showToast('🎉 Benar! Lanjut!');
+  if (STATE.level >= TOTAL_LEVELS) {
+    STATE.level = 1;
+    save();
+    showModal(
+      '🏆 Tamat 100 Level!',
+      'Luar biasa! Kamu berhasil menaklukkan seluruh jebakan Nalar 200.',
+      'Main Lagi',
+      () => { closeModal(); renderLevel(); }
+    );
+    return;
+  }
+  STATE.level++;
+  if (STATE.level > STATE.unlocked) STATE.unlocked = STATE.level;
+  save();
+  setTimeout(renderLevel, 480);
+}
+
+function showModal(title, body, btnText, onBtn) {
+  elModalCard.innerHTML = `<h2>${title}</h2><p>${body}</p><button id="mBtn" class="btn primary" style="width:100%">${btnText}</button>`;
+  elModal.classList.add('show');
+  document.getElementById('mBtn').onclick = onBtn;
+}
+
+function closeModal() { elModal.classList.remove('show'); }
+
+function showOutOfHearts() {
+  let sec = 5;
+  elModalCard.innerHTML = `
+    <h2>💔 Nyawa Habis!</h2>
+    <p>Tonton iklan singkat (simulasi 5 detik) untuk memulihkan 5 nyawa.</p>
+    <button id="adBtn" class="btn ok" style="width:100%">▶ Pulihkan 5 Nyawa</button>
+  `;
+  elModal.classList.add('show');
+  const adBtn = document.getElementById('adBtn');
+  adBtn.onclick = () => {
+    SFX.tap();
+    adBtn.disabled = true;
+    adBtn.textContent = `Memutar iklan... ${sec}s`;
+    const iv = setInterval(() => {
+      sec--;
+      if (sec <= 0) {
+        clearInterval(iv);
+        STATE.hearts = MAX_HEARTS;
+        save();
+        renderHearts();
+        closeModal();
+        SFX.win();
+        showToast('❤️ 5 Nyawa pulih!');
       } else {
-        hearts = Math.max(0, hearts - 1);
-        fb.textContent = q.roast;
-        if (hearts === 0) openAd();
+        adBtn.textContent = `Memutar iklan... ${sec}s`;
       }
-      render();
-    }
+    }, 1000);
+  };
+}
 
-    function openAd() { document.getElementById("adModal").classList.add("show"); }
-    function closeAd() { document.getElementById("adModal").classList.remove("show"); }
+function openLevelPicker() {
+  SFX.tap();
+  let html = `<h2>Pilih Level</h2><div class="lvl-grid">`;
+  for (let i = 1; i <= TOTAL_LEVELS; i++) {
+    const cls = (i < STATE.unlocked ? 'done' : '') + (i === STATE.level ? ' cur' : '');
+    html += `<button class="lvl-item ${cls}" data-lvl="${i}">${i}</button>`;
+  }
+  html += `</div><button id="closePick" class="btn" style="width:100%">Tutup</button>`;
+  elModalCard.innerHTML = html;
+  elModal.classList.add('show');
+  elModalCard.querySelectorAll('.lvl-item').forEach(b => {
+    b.onclick = () => {
+      SFX.tap();
+      STATE.level = parseInt(b.dataset.lvl, 10);
+      save();
+      closeModal();
+      renderLevel();
+    };
+  });
+  document.getElementById('closePick').onclick = () => { SFX.tap(); closeModal(); };
+}
 
-    function startAd() {
-      if (adTimer) return;
-      let left = 5;
-      const watchBtn = document.getElementById("watchAdBtn");
-      const closeBtn = document.getElementById("closeAdBtn");
-      const desc = document.getElementById("adDesc");
-      const bar = document.getElementById("adBar");
-      watchBtn.disabled = true;
-      closeBtn.disabled = true;
-      bar.style.width = "0%";
-      desc.textContent = `Iklan simulasi berjalan... sisa ${left} detik.`;
+elMenuBtn.onclick = openLevelPicker;
 
-      adTimer = setInterval(() => {
-        left--;
-        bar.style.width = `${((5 - left) / 5) * 100}%`;
-        if (left > 0) {
-          desc.textContent = `Iklan simulasi berjalan... sisa ${left} detik.`;
-        } else {
-          clearInterval(adTimer);
-          adTimer = null;
-          hearts = MAX_HEARTS;
-          watchBtn.disabled = false;
-          closeBtn.disabled = false;
-          desc.textContent = "Tonton iklan simulasi singkat untuk memulihkan 5 hati.";
-          bar.style.width = "0%";
-          closeAd();
-          document.getElementById("feedbackText").textContent = "5 hati dipulihkan!";
-          render();
+function renderLevel() {
+  const data = LEVELS[STATE.level - 1];
+  elLvl.textContent = `Level ${STATE.level} / ${TOTAL_LEVELS}`;
+  elTier.textContent = getTier(STATE.level);
+  renderHearts();
+  elQ.innerHTML = data.q;
+  elArena.innerHTML = '';
+  animateStage('enter');
+
+  elQ.querySelectorAll('.secret[data-win="1"]').forEach(s => {
+    s.onclick = () => win();
+  });
+
+  elLvl.onclick = data.type === 'trick_badge' ? () => win() : null;
+  elHintBtn.onclick = () => { SFX.tap(); showToast('💡 ' + data.hint); };
+
+  if (data.type === 'choice' || data.type === 'trick_text' || data.type === 'trick_badge') {
+    const grid = document.createElement('div');
+    grid.className = 'choices';
+    data.choices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.textContent = c;
+      btn.onclick = () => {
+        if (data.type === 'choice' && idx === data.ans) win();
+        else wrong('Ups! Kena jebakan, nyawa -1');
+      };
+      grid.appendChild(btn);
+    });
+    elArena.appendChild(grid);
+  }
+  else if (data.type === 'drag_cover') {
+    const target = document.createElement('button');
+    target.className = 'hidden-target';
+    target.textContent = data.target;
+    target.onclick = () => win();
+    elArena.appendChild(target);
+
+    const cover = document.createElement('div');
+    cover.className = 'cover-box';
+    cover.textContent = data.cover;
+    elArena.appendChild(cover);
+
+    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+    cover.addEventListener('pointerdown', e => {
+      SFX.tap();
+      dragging = true;
+      sx = e.clientX - ox;
+      sy = e.clientY - oy;
+      cover.setPointerCapture(e.pointerId);
+    });
+    cover.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      ox = e.clientX - sx;
+      oy = e.clientY - sy;
+      cover.style.transform = `translate(${ox}px, ${oy}px)`;
+    });
+    cover.addEventListener('pointerup', () => { dragging = false; });
+  }
+  else if (data.type === 'tap_multi') {
+    let left = data.count;
+    const btn = document.createElement('button');
+    btn.className = 'btn warn';
+    btn.style.fontSize = '46px';
+    btn.style.padding = '20px 36px';
+    btn.textContent = data.label;
+    const info = document.createElement('div');
+    info.style.fontSize = '14px';
+    info.style.color = '#94a3b8';
+    info.textContent = `Sisa ketukan: ${left}`;
+    btn.onclick = () => {
+      SFX.tap();
+      left--;
+      info.textContent = `Sisa ketukan: ${Math.max(0, left)}`;
+      if (left <= 0) win();
+    };
+    elArena.appendChild(btn);
+    elArena.appendChild(info);
+  }
+  else if (data.type === 'long_press') {
+    const wrap = document.createElement('div');
+    wrap.className = 'hold-wrap';
+    const btn = document.createElement('button');
+    btn.className = 'btn primary';
+    btn.style.width = '100%';
+    btn.style.padding = '18px';
+    btn.textContent = data.label;
+    const bar = document.createElement('div');
+    bar.className = 'hold-bar';
+    const fill = document.createElement('div');
+    fill.className = 'hold-fill';
+    bar.appendChild(fill);
+    wrap.appendChild(btn);
+    wrap.appendChild(bar);
+    elArena.appendChild(wrap);
+
+    let pct = 0, iv = null;
+    const start = () => {
+      SFX.tap();
+      clearInterval(iv);
+      iv = setInterval(() => {
+        pct += 4;
+        fill.style.width = Math.min(100, pct) + '%';
+        if (pct >= 100) {
+          clearInterval(iv);
+          win();
         }
-      }, 1000);
-    }
+      }, 60);
+    };
+    const stop = () => {
+      clearInterval(iv);
+      if (pct < 100) {
+        pct = 0;
+        fill.style.width = '0%';
+      }
+    };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+  }
+  else if (data.type === 'runaway') {
+    let hops = data.hops;
+    const btn = document.createElement('button');
+    btn.className = 'runaway-btn';
+    btn.textContent = data.label;
+    elArena.appendChild(btn);
 
-    function restartGame() {
-      idx = 0; hearts = MAX_HEARTS; finished = false;
-      document.getElementById("feedbackText").textContent = "";
-      render();
-    }
-
-    render();
-  </script>
+    btn.onclick = () => {
+      if (hops > 0) {
+        SFX.hop();
+        hops--;
+        const x = (Math.random() - 0.5) * 180;
+        const y = (Math.random() - 0.5) * 160;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+        showToast(hops === 0 ? 'Oke, aku nyerah!' : 'Wleee! Gagal kena!');
+      } else {
+        win();
+      }
+    };
+  }
+}
+</script>
 </body>
 </html>
