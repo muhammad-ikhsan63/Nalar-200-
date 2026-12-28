@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Nalar 200 - Kuis Jebakan</title>
+<title>Nalar 200 - Misteri & Jebakan</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --accent: #38bdf8;
+    --bg: #090f1d;
+    --card: #131c31;
+    --accent: #22d3ee;
+    --accent-2: #818cf8;
     --ok: #22c55e;
     --bad: #ef4444;
     --warn: #f59e0b;
@@ -22,221 +23,201 @@
     background: var(--bg); color: var(--text); overflow: hidden;
   }
 
-  /* Opening / Splash Screen */
+  /* Tema warna dinamis per tier */
+  body[data-tier="mudah"] { --accent: #22d3ee; --accent-2: #2dd4bf; --card: #112233; }
+  body[data-tier="menengah"] { --accent: #fbbf24; --accent-2: #fb7185; --card: #241b24; }
+  body[data-tier="sulit"] { --accent: #c084fc; --accent-2: #f472b6; --card: #1e1533; }
+  body[data-tier="ekstrem"] { --accent: #34d399; --accent-2: #f87171; --card: #26121a; }
+
+  /* Opening */
   .splash {
     position: fixed; inset: 0; z-index: 100;
-    background: radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 70%);
+    background: radial-gradient(circle at 50% 25%, rgba(34,211,238,.28), rgba(129,140,248,.16) 45%, #090f1d 78%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
-    transition: opacity .45s ease, transform .45s ease;
+    padding: 24px; text-align: center; transition: opacity .4s ease, transform .4s ease;
   }
   .splash.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
   .logo-box {
-    width: 96px; height: 96px; border-radius: 26px;
-    background: linear-gradient(135deg, #38bdf8, #6366f1);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 44px; margin-bottom: 18px;
-    box-shadow: 0 12px 35px rgba(56,189,248,.45);
+    width: 98px; height: 98px; border-radius: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center; font-size: 46px;
+    margin-bottom: 18px; box-shadow: 0 16px 40px rgba(34,211,238,.35);
     animation: float 2.4s ease-in-out infinite;
   }
-  .splash h1 {
-    margin: 0; font-size: 38px; font-weight: 900; letter-spacing: 1px;
-    background: linear-gradient(90deg, #fff, #7dd3fc);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    animation: popIn .6s ease both;
-  }
-  .splash p {
-    margin: 8px 0 30px; font-size: 14px; color: #cbd5e1;
-    animation: fadeUp .7s ease .15s both;
-  }
+  .splash h1 { margin: 0; font-size: 36px; font-weight: 900; letter-spacing: 1px; }
+  .splash p { margin: 8px 0 28px; font-size: 14px; color: #cbd5e1; max-width: 310px; }
   .play-btn {
-    border: none; border-radius: 99px; padding: 15px 46px;
-    font-size: 18px; font-weight: 900; letter-spacing: .8px; color: #0f172a;
-    background: linear-gradient(135deg, #38bdf8, #22d3ee);
-    box-shadow: 0 8px 25px rgba(56,189,248,.45); cursor: pointer;
-    animation: pulse 1.8s ease-in-out infinite;
-  }
-  .play-btn:active { transform: scale(.94); }
-
-  @keyframes float {
-    0%,100% { transform: translateY(0) rotate(-2deg); }
-    50% { transform: translateY(-10px) rotate(2deg); }
-  }
-  @keyframes pulse {
-    0%,100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-  @keyframes popIn {
-    0% { opacity: 0; transform: scale(.75); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes fadeUp {
-    0% { opacity: 0; transform: translateY(14px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    20% { transform: translateX(-8px); }
-    40% { transform: translateX(8px); }
-    60% { transform: translateX(-6px); }
-    80% { transform: translateX(6px); }
-  }
-  @keyframes winGlow {
-    0% { box-shadow: 0 0 0 rgba(34,197,94,0); }
-    50% { box-shadow: 0 0 32px rgba(34,197,94,.55); }
-    100% { box-shadow: 0 0 0 rgba(34,197,94,0); }
-  }
-  @keyframes fall {
-    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    border: none; border-radius: 99px; padding: 15px 44px; font-size: 17px; font-weight: 900;
+    color: #090f1d; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 28px rgba(34,211,238,.35); cursor: pointer;
   }
 
-  .app {
-    display: flex; flex-direction: column; height: 100%; max-width: 520px; margin: 0 auto;
-    padding: 14px 16px 20px; position: relative;
-  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+  @keyframes blast { 0%{opacity:.95;transform:scale(.4)} 100%{opacity:0;transform:scale(2.2)} }
+  @keyframes ringPulse { 0%{transform:scale(.85);opacity:.9} 100%{transform:scale(1.45);opacity:0} }
+  @keyframes fall { 0%{transform:translateY(-10vh) rotate(0)} 100%{transform:translateY(105vh) rotate(540deg);opacity:0} }
+
+  .app { display:flex; flex-direction:column; height:100%; max-width:520px; margin:0 auto; padding:12px 14px 10px; gap:10px; }
   .topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: rgba(30,41,59,.92); border: 1px solid rgba(255,255,255,.08);
-    border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    background:rgba(15,23,42,.88); border:1px solid rgba(255,255,255,.1);
+    border-radius:14px; padding:9px 12px;
   }
   .lvl-badge {
-    font-weight: 800; font-size: 14px; cursor: pointer; padding: 4px 8px; border-radius: 8px;
-    background: rgba(56,189,248,.12); color: var(--accent); display: inline-block;
+    font-weight:800; font-size:13px; cursor:pointer; padding:4px 9px; border-radius:8px;
+    background:rgba(255,255,255,.08); color:var(--accent); display:inline-block;
+    border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  .tier { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
-  .right-top { display: flex; align-items: center; gap: 8px; }
-  .hearts { font-size: 15px; letter-spacing: 1px; }
-  .sound-btn {
-    border: 1px solid rgba(255,255,255,.15); background: rgba(15,23,42,.6);
-    color: #fff; border-radius: 10px; width: 34px; height: 34px;
-    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
+  .tier { font-size:10px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+  .right-top { display:flex; align-items:center; gap:8px; }
+  .hearts { font-size:13px; letter-spacing:1px; }
+  .sound-btn { border:1px solid rgba(255,255,255,.15); background:#090f1d; color:#fff; border-radius:10px; width:34px; height:34px; font-size:15px; cursor:pointer; }
+
   .stage {
-    flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,.08);
-    border-radius: 20px; padding: 20px 16px; display: flex; flex-direction: column;
-    justify-content: space-between; position: relative; overflow: hidden;
+    flex:1; background:linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #ffffff 8%), var(--card));
+    border:1px solid color-mix(in srgb, var(--accent) 30%, rgba(255,255,255,.08));
+    border-radius:22px; padding:18px 15px; display:flex; flex-direction:column; justify-content:space-between;
+    position:relative; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.35);
   }
-  .stage.enter { animation: fadeUp .32s ease both; }
-  .stage.shake { animation: shake .38s ease; border-color: rgba(239,68,68,.7); }
-  .stage.win { animation: winGlow .6s ease; border-color: rgba(34,197,94,.7); }
-  .q-wrap { text-align: center; margin-top: 6px; }
-  .q-text { font-size: 20px; font-weight: 800; line-height: 1.4; color: var(--text); }
-  .q-text .secret { cursor: pointer; display: inline; border-radius: 6px; padding: 0 2px; }
-  .q-text .secret:active { background: rgba(56,189,248,.35); }
-  .arena {
-    flex: 1; position: relative; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; gap: 12px; margin: 16px 0;
+  .stage::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,.02) 3px 4px);
   }
-  .choices { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stage.enter { animation:fadeUp .3s ease both; }
+  .stage.shake { animation:shake .38s ease; border-color:rgba(239,68,68,.85); }
+
+  .blast-fx {
+    position:fixed; inset:0; pointer-events:none; z-index:95;
+    background:radial-gradient(circle, rgba(251,146,60,.95) 0%, rgba(239,68,68,.7) 40%, transparent 72%);
+    animation:blast .55s ease-out forwards;
+  }
+
+  .q-wrap { text-align:center; z-index:2; }
+  .q-clue { font-size:11px; color:var(--accent); letter-spacing:.8px; text-transform:uppercase; font-weight:800; margin-bottom:5px; }
+  .q-text { font-size:18px; font-weight:800; line-height:1.4; }
+  .secret { cursor:pointer; border-bottom:1px dashed var(--accent); padding:0 2px; color:var(--accent); }
+
+  .arena { flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:11px; margin:12px 0; z-index:2; }
+  .choices { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:9px; }
   .btn {
-    border: none; border-radius: 14px; padding: 14px 12px; font-size: 15px; font-weight: 700;
-    color: var(--text); background: #334155; cursor: pointer;
-    box-shadow: 0 4px 0 rgba(0,0,0,.35); transition: transform .08s, background .15s;
+    border:none; border-radius:14px; padding:13px 12px; font-size:14px; font-weight:800;
+    color:var(--text); background:#283548; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.38);
+    transition:transform .12s ease;
   }
-  .btn:active { transform: translateY(2px) scale(.97); }
-  .btn.primary { background: #0284c7; }
-  .btn.warn { background: #d97706; }
-  .btn.ok { background: #16a34a; }
-  .hint-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08);
+  .btn:active { transform:translateY(2px) scale(.97); }
+  .btn.primary { background:linear-gradient(135deg,#0284c7,#2563eb); }
+  .btn.ok { background:linear-gradient(135deg,#16a34a,#15803d); }
+  .btn.warn { background:linear-gradient(135deg,#d97706,#ea580c); }
+  .btn.bad { background:linear-gradient(135deg,#dc2626,#991b1b); }
+  .btn.ghost { background:transparent; border:1px solid rgba(255,255,255,.22); box-shadow:none; color:#cbd5e1; }
+
+  /* Bomb mini-game */
+  .bomb-panel {
+    width:100%; background:#090f1d; border:1px solid rgba(239,68,68,.45);
+    border-radius:16px; padding:14px; text-align:center;
   }
-  .hint-btn {
-    background: rgba(245,158,11,.15); color: #fcd34d; border: 1px solid rgba(245,158,11,.35);
-    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  .bomb-timer {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:26px; font-weight:900; color:#fb7185; margin-bottom:10px;
   }
-  .skip-btn {
-    background: rgba(148,163,184,.12); color: var(--muted); border: 1px solid rgba(148,163,184,.25);
-    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  .wires { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .wire-btn {
+    padding:12px; border-radius:12px; border:2px solid rgba(255,255,255,.22);
+    font-weight:900; color:#fff; cursor:pointer; text-transform:uppercase; letter-spacing:.5px;
   }
+
+  /* Assemble mini-game */
+  .slots { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; }
+  .slot {
+    min-width:86px; padding:8px 10px; border-radius:10px; font-size:12px; font-weight:800;
+    border:1.5px dashed rgba(255,255,255,.3); color:#cbd5e1; text-align:center;
+  }
+  .slot.filled { border-style:solid; border-color:var(--ok); background:rgba(34,197,94,.18); color:#bbf7d0; }
+
+  /* Radar mini-game */
+  .radar-ring {
+    width:116px; height:116px; border-radius:99px;
+    border:3px solid var(--accent); display:flex; align-items:center; justify-content:center;
+    position:relative; cursor:pointer; background:rgba(34,211,238,.08);
+  }
+  .radar-ring::before {
+    content:""; position:absolute; inset:-8px; border-radius:99px;
+    border:2px solid var(--accent); animation:ringPulse 1.4s ease-out infinite;
+  }
+
+  .hint-bar { display:flex; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); z-index:2; }
+  .hint-btn { background:rgba(245,158,11,.16); color:#fde68a; border:1px solid rgba(245,158,11,.35); border-radius:10px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer; }
+  .skip-btn { background:rgba(148,163,184,.12); color:var(--muted); border:1px solid rgba(148,163,184,.25); border-radius:10px; padding:8px 12px; font-size:12px; font-weight:800; cursor:pointer; }
+
+  /* Banner Ad Slot (Test / Placeholder) */
+  .ad-banner {
+    background:rgba(15,23,42,.92); border:1px dashed rgba(255,255,255,.2);
+    border-radius:12px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;
+    font-size:11px; color:#cbd5e1;
+  }
+  .ad-tag { background:rgba(251,191,36,.18); color:#fde047; padding:2px 6px; border-radius:6px; font-weight:800; margin-right:6px; }
+
   .cover-box {
-    position: absolute; width: 170px; height: 90px; border-radius: 16px;
-    background: linear-gradient(135deg, #475569, #334155);
-    border: 2px dashed rgba(255,255,255,.35);
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 14px; color: #e2e8f0;
-    touch-action: none; cursor: grab; z-index: 5;
-    box-shadow: 0 10px 25px rgba(0,0,0,.45);
+    position:absolute; width:176px; height:90px; border-radius:16px;
+    background:linear-gradient(135deg,#475569,#334155); border:2px dashed rgba(255,255,255,.35);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;
+    touch-action:none; z-index:5; box-shadow:0 10px 24px rgba(0,0,0,.45);
   }
-  .hidden-target {
-    width: 150px; height: 70px; border-radius: 14px;
-    background: #16a34a; color: #fff; font-weight: 800; font-size: 16px;
-    border: none; cursor: pointer; z-index: 2;
-  }
-  .runaway-btn {
-    position: absolute; padding: 14px 20px; border-radius: 14px;
-    background: #0284c7; color: #fff; font-weight: 800; font-size: 15px;
-    border: none; box-shadow: 0 4px 0 rgba(0,0,0,.35); z-index: 4;
-    transition: transform .18s ease-out;
-  }
-  .hold-wrap { width: 210px; text-align: center; }
-  .hold-bar {
-    width: 100%; height: 12px; background: #0f172a; border-radius: 99px;
-    overflow: hidden; margin-top: 12px; border: 1px solid rgba(255,255,255,.15);
-  }
-  .hold-fill { width: 0%; height: 100%; background: var(--ok); transition: width .05s linear; }
-  .confetti {
-    position: fixed; top: 0; width: 9px; height: 9px; border-radius: 2px;
-    pointer-events: none; z-index: 90; animation: fall 1.2s linear forwards;
-  }
+  .hidden-target { width:154px; height:70px; border-radius:14px; background:#16a34a; color:#fff; font-weight:800; border:none; z-index:2; }
+  .runaway-btn { position:absolute; padding:13px 18px; border-radius:14px; background:var(--accent-2); color:#fff; font-weight:800; border:none; z-index:4; transition:transform .16s ease-out; }
+  .hold-wrap { width:220px; text-align:center; }
+  .hold-bar { width:100%; height:12px; background:#090f1d; border-radius:99px; overflow:hidden; margin-top:12px; border:1px solid rgba(255,255,255,.15); }
+  .hold-fill { width:0%; height:100%; background:var(--ok); transition:width .05s linear; }
+  .code-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .code-pill { padding:10px 14px; border-radius:12px; background:#283548; font-weight:800; border:none; color:#fff; cursor:pointer; }
+  .code-pill.active { background:var(--ok); color:#090f1d; }
+
+  .confetti { position:fixed; top:0; width:9px; height:9px; pointer-events:none; z-index:90; animation:fall 1.1s linear forwards; }
   .toast {
-    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
-    background: rgba(15,23,42,.96); color: #fff; padding: 10px 16px;
-    border-radius: 99px; font-size: 13px; font-weight: 700;
-    border: 1px solid rgba(255,255,255,.15); z-index: 50;
-    opacity: 0; pointer-events: none; transition: opacity .2s;
-    max-width: 90%; text-align: center;
+    position:fixed; left:50%; bottom:68px; transform:translateX(-50%);
+    background:rgba(9,15,29,.96); color:#fff; padding:10px 16px; border-radius:99px;
+    font-size:13px; font-weight:700; border:1px solid rgba(255,255,255,.16);
+    z-index:50; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90%; text-align:center;
   }
-  .toast.show { opacity: 1; }
-  .modal {
-    position: fixed; inset: 0; background: rgba(2,6,23,.82);
-    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60;
-  }
-  .modal.show { display: flex; }
-  .modal-card {
-    width: 100%; max-width: 360px; background: var(--card); border-radius: 20px;
-    padding: 22px 18px; text-align: center; border: 1px solid rgba(255,255,255,.12);
-    animation: popIn .22s ease;
-  }
-  .modal-card h2 { margin: 0 0 8px; font-size: 22px; }
-  .modal-card p { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.45; }
-  .lvl-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-    max-height: 280px; overflow-y: auto; margin: 12px 0;
-  }
-  .lvl-item {
-    padding: 10px 0; border-radius: 10px; font-size: 13px; font-weight: 800;
-    background: #334155; color: #fff; border: none; cursor: pointer;
-  }
-  .lvl-item.done { background: #16a34a; }
-  .lvl-item.cur { outline: 2px solid var(--accent); }
+  .toast.show { opacity:1; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,.86); display:none; align-items:center; justify-content:center; padding:20px; z-index:60; }
+  .modal.show { display:flex; }
+  .modal-card { width:100%; max-width:360px; background:#131c31; border-radius:20px; padding:22px 18px; text-align:center; border:1px solid rgba(255,255,255,.12); }
+  .modal-card h2 { margin:0 0 8px; font-size:21px; }
+  .modal-card p { margin:0 0 16px; font-size:13px; color:var(--muted); line-height:1.5; }
+  .stack { display:flex; flex-direction:column; gap:9px; }
+  .lvl-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-height:280px; overflow-y:auto; margin:12px 0; }
+  .lvl-item { padding:10px 0; border-radius:10px; font-size:13px; font-weight:800; background:#283548; color:#fff; border:none; cursor:pointer; }
+  .lvl-item.done { background:#16a34a; }
+  .lvl-item.cur { outline:2px solid var(--accent); }
 </style>
 </head>
-<body>
+<body data-tier="mudah">
 
-<!-- Opening Screen -->
 <div id="splash" class="splash">
-  <div class="logo-box">🧠</div>
+  <div class="logo-box">💣</div>
   <h1>NALAR 200</h1>
-  <p>100 Level Kuis Jebakan &amp; Logika Nyleneh</p>
-  <button id="startBtn" class="play-btn">▶ MAIN</button>
+  <p>Jinakkan bom, rakit komponen, tembus 100 misteri tanpa pola berulang.</p>
+  <button id="startBtn" class="play-btn">▶ MASUK MISTERI</button>
 </div>
 
 <div class="app">
   <div class="topbar">
     <div>
       <div id="lvlBadge" class="lvl-badge">Level 1 / 100</div>
-      <div id="tierLabel" class="tier">Mudah</div>
+      <div id="tierLabel" class="tier">Mudah • Pengantar</div>
     </div>
     <div class="right-top">
       <div id="heartsEl" class="hearts">❤️❤️❤️❤️❤️</div>
-      <button id="soundBtn" class="sound-btn" aria-label="Suara">🔊</button>
+      <button id="soundBtn" class="sound-btn">🔊</button>
     </div>
   </div>
 
   <div class="stage" id="stage">
     <div class="q-wrap">
+      <div id="qClue" class="q-clue">MISTERI #1</div>
       <div id="qText" class="q-text"></div>
     </div>
     <div class="arena" id="arena"></div>
@@ -245,12 +226,15 @@
       <button id="menuBtn" class="skip-btn">📋 Pilih Level</button>
     </div>
   </div>
+
+  <div class="ad-banner">
+    <div><span class="ad-tag">AD</span>Slot Banner Nalar 200 (Siap AdMob Test)</div>
+    <span style="color:var(--accent);font-weight:800;">TEST</span>
+  </div>
 </div>
 
 <div id="toast" class="toast"></div>
-<div id="modal" class="modal">
-  <div class="modal-card" id="modalCard"></div>
-</div>
+<div id="modal" class="modal"><div class="modal-card" id="modalCard"></div></div>
 
 <script>
 const TOTAL_LEVELS = 100;
@@ -273,170 +257,136 @@ function save() {
   localStorage.setItem('nalar200_sound', STATE.sound ? '1' : '0');
 }
 
-/* ====== AUDIO ENGINE (Musik & SFX tanpa file MP3) ====== */
-let actx = null;
-let bgmTimer = null;
-const MELODY = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 392.0];
-let noteIdx = 0;
-
+/* Audio */
+let actx = null, bgmTimer = null, noteIdx = 0, activeLevelTimer = null;
+const MELODY = [220, 261.6, 329.6, 293.7, 246.9, 329.6, 392, 329.6];
 function ensureAudio() {
-  if (!actx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) actx = new AudioCtx();
-  }
+  if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
   if (actx && actx.state === 'suspended') actx.resume();
 }
-
-function tone(freq, dur = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+function tone(f, d=0.12, type='sine', v=0.07, delay=0) {
   if (!STATE.sound || !actx) return;
-  const t = actx.currentTime + delay;
-  const osc = actx.createOscillator();
-  const gain = actx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  gain.gain.setValueAtTime(vol, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain);
-  gain.connect(actx.destination);
-  osc.start(t);
-  osc.stop(t + dur);
+  const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d);
 }
-
 function startBgm() {
   stopBgm();
   if (!STATE.sound) return;
-  bgmTimer = setInterval(() => {
-    if (!STATE.sound || !actx) return;
-    tone(MELODY[noteIdx % MELODY.length], 0.22, 'triangle', 0.028);
-    noteIdx++;
-  }, 420);
+  bgmTimer = setInterval(() => { if (STATE.sound && actx) { tone(MELODY[noteIdx % MELODY.length], 0.22, 'triangle', 0.024); noteIdx++; } }, 450);
 }
-function stopBgm() {
-  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-}
-
+function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 const SFX = {
-  tap: () => tone(520, 0.06, 'sine', 0.06),
-  win: () => { tone(523, 0.1, 'triangle', 0.09, 0); tone(659, 0.1, 'triangle', 0.09, 0.09); tone(784, 0.22, 'triangle', 0.11, 0.18); },
-  bad: () => { tone(190, 0.16, 'sawtooth', 0.07, 0); tone(140, 0.22, 'sawtooth', 0.07, 0.12); },
-  hop: () => tone(680, 0.07, 'square', 0.04),
+  tap: () => tone(540, 0.06, 'sine', 0.06),
+  win: () => { tone(523,0.1,'triangle',0.09,0); tone(659,0.1,'triangle',0.09,0.09); tone(784,0.22,'triangle',0.11,0.18); },
+  bad: () => { tone(180,0.16,'sawtooth',0.07,0); tone(125,0.22,'sawtooth',0.07,0.12); },
+  boom: () => { tone(110,0.35,'sawtooth',0.14,0); tone(62,0.45,'square',0.12,0.06); },
+  hop: () => tone(700,0.07,'square',0.04),
 };
 
+function clearLevelTimer() {
+  if (activeLevelTimer) { clearInterval(activeLevelTimer); activeLevelTimer = null; }
+}
+
 function burstConfetti() {
-  const colors = ['#38bdf8', '#22c55e', '#f59e0b', '#f472b6', '#a78bfa'];
-  for (let i = 0; i < 18; i++) {
+  const cols = ['#22d3ee','#22c55e','#fbbf24','#f472b6','#c084fc'];
+  for (let i=0; i<16; i++) {
     const c = document.createElement('div');
     c.className = 'confetti';
-    c.style.left = (Math.random() * 100) + 'vw';
-    c.style.background = colors[i % colors.length];
-    c.style.animationDuration = (0.9 + Math.random() * 0.6) + 's';
+    c.style.left = (Math.random()*100)+'vw';
+    c.style.background = cols[i%cols.length];
+    c.style.animationDuration = (0.85+Math.random()*0.6)+'s';
     document.body.appendChild(c);
-    setTimeout(() => c.remove(), 1600);
+    setTimeout(()=>c.remove(), 1500);
   }
 }
 
-function getTier(lvl) {
-  if (lvl <= 10) return 'Mudah';
-  if (lvl <= 30) return 'Menengah';
-  if (lvl <= 50) return 'Sulit';
-  return 'Ekstrem';
+function burstBlast() {
+  const b = document.createElement('div');
+  b.className = 'blast-fx';
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(), 600);
 }
 
-const CORE_TRAPS = [
-  { type:'trick_text', q:'Klik kata <span class="secret" data-win="1">PALING KECIL</span> di bawah ini:', choices:['GAJAH','SEMUT','BUKIT','LAUT'], hint:'Jangan lihat pilihannya, ketuk kata yang diminta langsung di kalimat soal!' },
-  { type:'choice', q:'1 + 1 × 0 = ?', choices:['0','2','1','10'], ans:2, hint:'Perkalian dikerjakan lebih dulu daripada penjumlahan.' },
-  { type:'drag_cover', q:'Di mana tombol LANJUT yang asli?', cover:'GESER AKU', target:'LANJUT!', hint:'Tahan dan geser kotak penutupnya ke samping.' },
-  { type:'tap_multi', q:'Pecahkan telurnya dengan mengetuk 5 kali!', label:'🥚', count:5, hint:'Ketuk terus gambarnya sampai retak dan terbuka.' },
-  { type:'long_press', q:'Tahan tombol selama 1,5 detik untuk menang!', label:'TAHAN', hint:'Jangan diketuk sekali saja—tekan dan tahan!' },
-  { type:'runaway', q:'Tangkap tombol BENAR kalau bisa!', label:'BENAR', hops:3, hint:'Kejar terus, setelah 3 kali kabur dia akan menyerah.' },
-  { type:'choice', q:'Bulan apa yang punya 28 hari?', choices:['Februari','Desember','Semua bulan','Tidak ada'], ans:2, hint:'Setiap bulan pasti punya tanggal 28.' },
-  { type:'trick_badge', q:'Ketuk angka level saat ini untuk lanjut!', choices:['1','2','8','99'], hint:'Lihat pojok kiri atas layar.' },
-  { type:'choice', q:'Kalau 3 ekor kucing menangkap 3 tikus dalam 3 menit, berapa menit 1 kucing menangkap 1 tikus?', choices:['1 menit','3 menit','9 menit','6 menit'], ans:1, hint:'Kerjanya barengan, bukan antre.' },
-  { type:'drag_cover', q:'Cari kucing yang sembunyi!', cover:'📦 KARDUS', target:'🐱 KETEMU!', hint:'Geser kardusnya!' },
-  { type:'choice', q:'Ayah Budi punya 4 anak: Andi, Bima, Caca, dan ...?', choices:['Dodi','Eko','Budi','Roni'], ans:2, hint:'Baca lagi siapa ayah mereka.' },
-  { type:'tap_multi', q:'Bangunkan dia! Ketuk 7 kali!', label:'😴', count:7, hint:'Jangan menyerah di ketukan ke-3.' },
-  { type:'trick_text', q:'JANGAN klik tombol apa pun, klik saja kata <span class="secret" data-win="1">SINI</span>!', choices:['LANJUT','OK','START','MULAI'], hint:'Ada kata rahasia yang bisa diketuk di teks soal.' },
-  { type:'long_press', q:'Isi ulang daya sampai penuh (tahan)!', label:'⚡ ISI DAYA', hint:'Tahan sampai bar hijau penuh.' },
-  { type:'choice', q:'Apa yang selalu naik tapi tidak pernah turun?', choices:['Harga','Umur','Lift','Pesawat'], ans:1, hint:'Setiap tahun bertambah satu.' },
-  { type:'runaway', q:'Klik tombol yang SANGAT SABAR ini:', label:'KLIK SAYA', hops:4, hint:'Dia cuma kabur 4 kali.' },
-  { type:'choice', q:'Dalam lomba lari, kamu menyalip orang di posisi ke-2. Kamu sekarang posisi?', choices:['Ke-1','Ke-2','Ke-3','Terakhir'], ans:1, hint:'Posisi orang yang kamu salip itu kamu ambil.' },
-  { type:'drag_cover', q:'Buka tutup panci biar matang!', cover:'🍲 TUTUP', target:'✅ MATANG', hint:'Geser tutup pancinya menjauh.' },
-  { type:'choice', q:'Mana yang lebih berat: 1 kg kapas atau 1 kg besi?', choices:['Besi','Kapas','Sama berat','Tergantung angin'], ans:2, hint:'Sama-sama 1 kg!' },
-  { type:'trick_text', q:'Pilih warna <span class="secret" data-win="1">HIJAU</span>!', choices:['MERAH','BIRU','KUNING','UNGU'], hint:'Tidak ada tombol hijau? Ketuk tulisannya!' },
-  { type:'tap_multi', q:'Pecahkan celengan untuk ambil koin (6 ketuk)!', label:'🐷', count:6, hint:'Ketuk terus sampai terbuka.' },
-  { type:'choice', q:'Apa yang punya banyak gigi tapi tidak bisa menggigit?', choices:['Buaya','Sisir','Hiu','Gergaji'], ans:1, hint:'Dipakai setiap pagi di rambut.' },
-  { type:'long_press', q:'Buka brankas rahasia dengan menahan tombol!', label:'🔒 TAHAN', hint:'Tahan 1,5 detik tanpa dilepas.' },
-  { type:'runaway', q:'Jangan sampai lolos! Tangkap kuncinya:', label:'🔑 KUNCI', hops:3, hint:'Sentuh sampai dia berhenti kabur.' },
-  { type:'choice', q:'Kata apa yang selalu salah di kamus?', choices:['Salah','Benar','Typo','Lupa'], ans:0, hint:'Secara harfiah, tulisannya ya S-A-L-A-H.' },
+function getTierKey(lvl) {
+  if (lvl <= 10) return 'mudah';
+  if (lvl <= 30) return 'menengah';
+  if (lvl <= 50) return 'sulit';
+  return 'ekstrem';
+}
+function getTierLabel(lvl) {
+  if (lvl <= 10) return 'Mudah • Pengantar';
+  if (lvl <= 30) return 'Menengah • Jebakan UI';
+  if (lvl <= 50) return 'Sulit • Sandi & Refleks';
+  return 'Ekstrem • Misteri Inti';
+}
+
+const HANDCRAFTED = [
+  { clue:'JEJAK PERTAMA', type:'trick_text', q:'Klik kata <span class="secret" data-win="1">PALING KECIL</span> di kalimat ini.', choices:['GAJAH','SEMUT','BUKIT','LAUT'], hint:'Jawaban tidak ada di tombol.' },
+  { clue:'JINAKKAN BOM', type:'bomb_defuse', q:'Potong kabel yang BUKAN warna panas (bukan merah/oranye).', wire:'BIRU', sec:10, hint:'Lihat pilihan kabel dingin.' },
+  { clue:'RAKIT INTI', type:'assemble_parts', q:'Pasang komponen reaktor berurutan.', parts:['BATERAI','SEKRING','INTI'], hint:'Baterai → Sekring → Inti.' },
+  { clue:'DI BALIK LAYAR', type:'drag_cover', q:'Tombol keluarnya disembunyikan.', cover:'GESER AKU', target:'KELUAR', hint:'Geser kotak abu-abu ke samping.' },
+  { clue:'RADAR SINYAL', type:'radar_scan', q:'Ketuk ring radar 3 kali saat sinyal aktif.', taps:3, hint:'Ketuk lingkaran berdenyut.' },
+  { clue:'REFLEKS', type:'runaway', q:'Tangkap tombol BENAR.', label:'BENAR', hops:3, hint:'Kejar 3 kali.' },
+  { clue:'KALENDER', type:'choice', q:'Bulan apa yang pasti punya tanggal 28?', choices:['Februari','Desember','Semua bulan','Tidak ada'], ans:2, hint:'Semua bulan.' },
+  { clue:'HUD', type:'trick_badge', q:'Ketuk angka level di pojok kiri atas.', choices:['1','2','8','99'], hint:'Bukan di tengah layar.' },
+  { clue:'BOM WAKTU', type:'bomb_defuse', q:'Potong kabel HIJAU sebelum meledak!', wire:'HIJAU', sec:9, hint:'Klik tombol HIJAU.' },
+  { clue:'RAKIT LENSA', type:'assemble_parts', q:'Susun modul kamera dari luar ke dalam.', parts:['CASING','LENSA','SENSOR'], hint:'Casing → Lensa → Sensor.' },
+
+  { clue:'URUTAN SANDI', type:'seq_tap', q:'Tekan urut dari angka TERKECIL ke TERBESAR.', items:['9','2','7','4'], order:['2','4','7','9'], hint:'2 → 4 → 7 → 9.' },
+  { clue:'TOMBOL PALSU', type:'fake_choice', q:'Pilih "LANJUT" yang tidak berbohong.', choices:['LANJUT','LANJUT','LANJUT','LANJUT'], ans:2, hint:'Tombol ke-3.' },
+  { clue:'TERBALIK', type:'reverse_text', q:'Baca terbalik: "AKU BENAR". Mana yang benar?', choices:['RANEB UKA','BENAR','SALAH','AKU'], ans:0, hint:'Balikkan hurufnya.' },
+  { clue:'FAKE ERROR', type:'fake_modal', q:'Abaikan kotak peringatan palsu lalu temukan tombol aslinya.', hint:'Ketuk LANJUT ASLI.' },
+  { clue:'LAMPU MATI', type:'toggle_win', q:'Nyalakan sakelar 3 kali sampai menyala.', hint:'Ketuk sakelar 3x.' },
+  { clue:'BOM GANDA', type:'bomb_defuse', q:'Kabel KUNING adalah jalur aman.', wire:'KUNING', sec:8, hint:'Klik KUNING.' },
+  { clue:'RAKIT MESIN', type:'assemble_parts', q:'Urutan: RANGKA → RODA → REM.', parts:['RANGKA','RODA','REM'], hint:'Ikuti urutan di soal.' },
+  { clue:'RADAR 2', type:'radar_scan', q:'Kunci frekuensi dengan 4 ketukan.', taps:4, hint:'Ketuk ring.' },
+  { clue:'TIMBANGAN', type:'choice', q:'1 kg besi vs 1 kg kapas?', choices:['Besi','Kapas','Sama berat','Tergantung angin'], ans:2, hint:'Massanya sama.' },
+  { clue:'KATA TERSEMBUNYI', type:'trick_text', q:'Ketuk kata <span class="secret" data-win="1">RAHASIA</span> di soal.', choices:['BUKA','KUNCI','TEBAK','LIHAT'], hint:'Ada di kalimat.' },
+];
+
+const RIDDLES_POOL = [
+  { q:'Apa yang bisa pecah tanpa disentuh?', choices:['Janji','Kaca','Batu','Air'], ans:0, hint:'Hubungan manusia.' },
+  { q:'Semakin diambil semakin besar. Apakah itu?', choices:['Lubang','Utang','Bayangan','Gema'], ans:0, hint:'Di tanah.' },
+  { q:'Punya kepala tapi tak punya otak?', choices:['Jarum pentul','Patung','Boneka','Koin'], ans:0, hint:'Alat jahit.' },
+  { q:'Berjalan tapi tak punya kaki?', choices:['Jam','Awan','Sungai','Angin'], ans:0, hint:'Tik-tok.' },
+  { q:'Kering kalau dibasahi?', choices:['Handuk','Spons','Kain','Kertas'], ans:0, hint:'Habis mandi.' },
 ];
 
 const LEVELS = [];
 for (let i = 1; i <= TOTAL_LEVELS; i++) {
-  if (i <= CORE_TRAPS.length) {
-    LEVELS.push(CORE_TRAPS[i - 1]);
+  if (i <= HANDCRAFTED.length) {
+    LEVELS.push(HANDCRAFTED[i - 1]);
   } else {
-    const mode = i % 6;
-    if (mode === 0) {
-      const a = (i % 9) + 2;
-      const b = ((i * 3) % 7) + 2;
-      const right = a * b;
-      LEVELS.push({
-        type: 'choice',
-        q: `Hitung cepat: ${a} + ${b} × 0 + ${right} = ?`,
-        choices: [String(a + b), String(right), String(right + 1), '0'],
-        ans: 1,
-        hint: 'Ingat prioritas perkalian, hasilnya ' + right + '.'
-      });
-    } else if (mode === 1) {
-      LEVELS.push({
-        type: 'trick_text',
-        q: `Level ${i}: Jangan percaya tombol! Ketuk <span class="secret" data-win="1">KATA INI</span>.`,
-        choices: ['BENAR', 'SALAH', 'LANJUT', 'OK'],
-        hint: 'Ketuk tulisan yang bisa diklik di kalimat soal.'
-      });
-    } else if (mode === 2) {
-      LEVELS.push({
-        type: 'drag_cover',
-        q: `Level ${i}: Tombol aslinya ngumpet lagi!`,
-        cover: '🚧 PENGHALANG',
-        target: '🎯 KETEMU',
-        hint: 'Geser penghalangnya keluar area tengah.'
-      });
-    } else if (mode === 3) {
-      const cnt = 3 + (i % 5);
-      LEVELS.push({
-        type: 'tap_multi',
-        q: `Level ${i}: Hancurkan batu ini dengan ${cnt} ketukan!`,
-        label: '🪨',
-        count: cnt,
-        hint: `Harus diketuk persis ${cnt} kali.`
-      });
-    } else if (mode === 4) {
-      LEVELS.push({
-        type: 'long_press',
-        q: `Level ${i}: Jangan buru-buru! Tahan tombolnya sampai penuh.`,
-        label: '⏱️ TAHAN',
-        hint: 'Tekan dan jangan dilepas sampai bar hijau 100%.'
-      });
+    const mod = i % 7;
+    if (mod === 0) {
+      const wires = ['MERAH','BIRU','KUNING','HIJAU'];
+      LEVELS.push({ clue:`BOM #${i}`, type:'bomb_defuse', q:`[${i}] Potong kabel ${wires[i%4]}!`, wire:wires[i%4], sec:Math.max(5, 9 - (i%4)), hint:'Pilih warna kabel yang diminta.' });
+    } else if (mod === 1) {
+      LEVELS.push({ clue:`RAKIT #${i}`, type:'assemble_parts', q:`[${i}] Rakit: PORT → KABEL → CHIP.`, parts:['PORT','KABEL','CHIP'], hint:'Port → Kabel → Chip.' });
+    } else if (mod === 2) {
+      LEVELS.push({ clue:`RADAR #${i}`, type:'radar_scan', q:`[${i}] Tangkap sinyal (${2 + (i%4)}x).`, taps:2 + (i%4), hint:'Ketuk lingkaran.' });
+    } else if (mod === 3) {
+      const r = RIDDLES_POOL[i % RIDDLES_POOL.length];
+      LEVELS.push({ clue:`MISTERI #${i}`, type:'choice', q:`[${i}] ${r.q}`, choices:r.choices, ans:r.ans, hint:r.hint });
+    } else if (mod === 4) {
+      LEVELS.push({ clue:`MISTERI #${i}`, type:'trick_text', q:`[${i}] Abaikan opsi. Ketuk <span class="secret" data-win="1">KUNCI #${i}</span>.`, choices:['A','B','C','D'], hint:'Ketuk teks kunci.' });
+    } else if (mod === 5) {
+      LEVELS.push({ clue:`MISTERI #${i}`, type:'drag_cover', q:`[${i}] Geser segel misteri.`, cover:'🔒 SEGEL', target:'🔓 TERBUKA', hint:'Geser segelnya.' });
     } else {
-      LEVELS.push({
-        type: 'runaway',
-        q: `Level ${i}: Kejar tombol yang kabur ini!`,
-        label: '🏃 KEJAR',
-        hops: 2 + (i % 3),
-        hint: 'Dia bakal capek sendiri setelah beberapa kali kabur.'
-      });
+      LEVELS.push({ clue:`MISTERI #${i}`, type:'runaway', q:`[${i}] Kejar artefak yang kabur.`, label:'💎 ARTEFAK', hops:3 + (i%3), hint:'Terus kejar.' });
     }
   }
 }
 
 const elSplash = document.getElementById('splash');
-const elStartBtn = document.getElementById('startBtn');
 const elStage = document.getElementById('stage');
 const elLvl = document.getElementById('lvlBadge');
 const elTier = document.getElementById('tierLabel');
 const elHearts = document.getElementById('heartsEl');
 const elSoundBtn = document.getElementById('soundBtn');
+const elClue = document.getElementById('qClue');
 const elQ = document.getElementById('qText');
 const elArena = document.getElementById('arena');
 const elHintBtn = document.getElementById('hintBtn');
@@ -447,28 +397,22 @@ const elModalCard = document.getElementById('modalCard');
 
 elSoundBtn.textContent = STATE.sound ? '🔊' : '🔇';
 elSoundBtn.onclick = () => {
-  ensureAudio();
-  STATE.sound = !STATE.sound;
-  save();
+  ensureAudio(); STATE.sound = !STATE.sound; save();
   elSoundBtn.textContent = STATE.sound ? '🔊' : '🔇';
   if (STATE.sound) startBgm(); else stopBgm();
 };
 
-elStartBtn.onclick = () => {
-  ensureAudio();
-  SFX.win();
+document.getElementById('startBtn').onclick = () => {
+  ensureAudio(); SFX.win();
   elSplash.classList.add('hide');
-  setTimeout(() => { elSplash.style.display = 'none'; }, 460);
-  startBgm();
-  renderLevel();
+  setTimeout(()=>{ elSplash.style.display='none'; }, 420);
+  startBgm(); renderLevel();
 };
 
 let toastTimer = null;
 function showToast(msg) {
-  elToast.textContent = msg;
-  elToast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => elToast.classList.remove('show'), 1800);
+  elToast.textContent = msg; elToast.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>elToast.classList.remove('show'), 1800);
 }
 
 function renderHearts() {
@@ -476,244 +420,215 @@ function renderHearts() {
 }
 
 function animateStage(cls) {
-  elStage.classList.remove('enter', 'shake', 'win');
+  elStage.classList.remove('enter','shake');
   void elStage.offsetWidth;
   elStage.classList.add(cls);
 }
 
-function wrong(msg = 'Salah! Nyawa -1') {
-  SFX.bad();
+function wrong(msg='Jebakan kena! Nyawa -1', explode=false) {
+  clearLevelTimer();
+  if (explode) { SFX.boom(); burstBlast(); } else { SFX.bad(); }
   animateStage('shake');
-  if (STATE.hearts <= 0) { showOutOfHearts(); return; }
-  STATE.hearts--;
-  save();
-  renderHearts();
-  showToast(msg);
+  if (STATE.hearts > 0) STATE.hearts--;
+  save(); renderHearts(); showToast(msg);
   if (STATE.hearts <= 0) showOutOfHearts();
 }
 
 function win() {
-  SFX.win();
-  burstConfetti();
-  animateStage('win');
-  showToast('🎉 Benar! Lanjut!');
+  clearLevelTimer();
+  SFX.win(); burstConfetti(); showToast('✨ Misteri terpecahkan!');
   if (STATE.level >= TOTAL_LEVELS) {
-    STATE.level = 1;
-    save();
-    showModal(
-      '🏆 Tamat 100 Level!',
-      'Luar biasa! Kamu berhasil menaklukkan seluruh jebakan Nalar 200.',
-      'Main Lagi',
-      () => { closeModal(); renderLevel(); }
-    );
+    STATE.level = 1; save();
+    elModalCard.innerHTML = `<h2>🏆 100 Misteri Tuntas!</h2><p>Kamu menamatkan Nalar 200.</p><button id="doneBtn" class="btn ok" style="width:100%">Main Lagi</button>`;
+    elModal.classList.add('show');
+    document.getElementById('doneBtn').onclick = () => { elModal.classList.remove('show'); renderLevel(); };
     return;
   }
-  STATE.level++;
+  const nextLvl = STATE.level + 1;
+  STATE.level = nextLvl;
   if (STATE.level > STATE.unlocked) STATE.unlocked = STATE.level;
   save();
-  setTimeout(renderLevel, 480);
-}
 
-function showModal(title, body, btnText, onBtn) {
-  elModalCard.innerHTML = `<h2>${title}</h2><p>${body}</p><button id="mBtn" class="btn primary" style="width:100%">${btnText}</button>`;
-  elModal.classList.add('show');
-  document.getElementById('mBtn').onclick = onBtn;
+  // Interstitial opsional tiap kelipatan 10 level (bisa dilewati)
+  if (nextLvl % 10 === 1) {
+    setTimeout(() => {
+      elModalCard.innerHTML = `
+        <h2>📺 Jeda Milestone</h2>
+        <p>Slot Interstitial (Test AdMob). Lanjut ke Level ${nextLvl}?</p>
+        <button id="contBtn" class="btn primary" style="width:100%">Lanjut Main</button>
+      `;
+      elModal.classList.add('show');
+      document.getElementById('contBtn').onclick = () => { elModal.classList.remove('show'); renderLevel(); };
+    }, 450);
+  } else {
+    setTimeout(renderLevel, 450);
+  }
 }
-
-function closeModal() { elModal.classList.remove('show'); }
 
 function showOutOfHearts() {
   let sec = 5;
   elModalCard.innerHTML = `
-    <h2>💔 Nyawa Habis!</h2>
-    <p>Tonton iklan singkat (simulasi 5 detik) untuk memulihkan 5 nyawa.</p>
-    <button id="adBtn" class="btn ok" style="width:100%">▶ Pulihkan 5 Nyawa</button>
+    <h2>💔 Nyawa Habis</h2>
+    <p>Pilih cara lanjut—tidak wajib nonton iklan.</p>
+    <div class="stack">
+      <button id="adBtn" class="btn ok">▶ Pulihkan 5 Nyawa (Iklan 5s)</button>
+      <button id="retryLvlBtn" class="btn primary">↩ Ulang Level Ini (Tanpa Iklan)</button>
+      <button id="restartBtn" class="btn ghost">↺ Ulang dari Level 1 (Tanpa Iklan)</button>
+    </div>
   `;
   elModal.classList.add('show');
+
   const adBtn = document.getElementById('adBtn');
   adBtn.onclick = () => {
-    SFX.tap();
-    adBtn.disabled = true;
+    SFX.tap(); adBtn.disabled = true;
     adBtn.textContent = `Memutar iklan... ${sec}s`;
     const iv = setInterval(() => {
       sec--;
       if (sec <= 0) {
         clearInterval(iv);
-        STATE.hearts = MAX_HEARTS;
-        save();
-        renderHearts();
-        closeModal();
-        SFX.win();
-        showToast('❤️ 5 Nyawa pulih!');
-      } else {
-        adBtn.textContent = `Memutar iklan... ${sec}s`;
-      }
+        STATE.hearts = MAX_HEARTS; save(); renderHearts();
+        elModal.classList.remove('show'); SFX.win(); showToast('❤️ 5 Nyawa pulih');
+      } else adBtn.textContent = `Memutar iklan... ${sec}s`;
     }, 1000);
+  };
+
+  document.getElementById('retryLvlBtn').onclick = () => {
+    SFX.tap(); STATE.hearts = MAX_HEARTS; save(); renderHearts();
+    elModal.classList.remove('show'); renderLevel();
+  };
+
+  document.getElementById('restartBtn').onclick = () => {
+    SFX.tap(); STATE.level = 1; STATE.hearts = MAX_HEARTS; save();
+    elModal.classList.remove('show'); renderLevel();
   };
 }
 
 function openLevelPicker() {
-  SFX.tap();
+  clearLevelTimer(); SFX.tap();
   let html = `<h2>Pilih Level</h2><div class="lvl-grid">`;
-  for (let i = 1; i <= TOTAL_LEVELS; i++) {
+  for (let i=1; i<=TOTAL_LEVELS; i++) {
     const cls = (i < STATE.unlocked ? 'done' : '') + (i === STATE.level ? ' cur' : '');
     html += `<button class="lvl-item ${cls}" data-lvl="${i}">${i}</button>`;
   }
-  html += `</div><button id="closePick" class="btn" style="width:100%">Tutup</button>`;
-  elModalCard.innerHTML = html;
-  elModal.classList.add('show');
+  html += `</div><button id="closePick" class="btn ghost" style="width:100%">Tutup</button>`;
+  elModalCard.innerHTML = html; elModal.classList.add('show');
   elModalCard.querySelectorAll('.lvl-item').forEach(b => {
-    b.onclick = () => {
-      SFX.tap();
-      STATE.level = parseInt(b.dataset.lvl, 10);
-      save();
-      closeModal();
-      renderLevel();
-    };
+    b.onclick = () => { SFX.tap(); STATE.level = parseInt(b.dataset.lvl,10); save(); elModal.classList.remove('show'); renderLevel(); };
   });
-  document.getElementById('closePick').onclick = () => { SFX.tap(); closeModal(); };
+  document.getElementById('closePick').onclick = () => { SFX.tap(); elModal.classList.remove('show'); renderLevel(); };
 }
-
 elMenuBtn.onclick = openLevelPicker;
 
 function renderLevel() {
-  const data = LEVELS[STATE.level - 1];
+  clearLevelTimer();
+  const d = LEVELS[STATE.level - 1];
+  document.body.dataset.tier = getTierKey(STATE.level);
   elLvl.textContent = `Level ${STATE.level} / ${TOTAL_LEVELS}`;
-  elTier.textContent = getTier(STATE.level);
+  elTier.textContent = getTierLabel(STATE.level);
+  elClue.textContent = d.clue || `MISTERI #${STATE.level}`;
   renderHearts();
-  elQ.innerHTML = data.q;
+  elQ.innerHTML = d.q;
   elArena.innerHTML = '';
   animateStage('enter');
 
-  elQ.querySelectorAll('.secret[data-win="1"]').forEach(s => {
-    s.onclick = () => win();
-  });
+  elQ.querySelectorAll('.secret[data-win="1"]').forEach(s => { s.onclick = () => win(); });
+  elLvl.onclick = d.type === 'trick_badge' ? () => win() : null;
+  elHintBtn.onclick = () => { SFX.tap(); showToast('💡 ' + d.hint); };
 
-  elLvl.onclick = data.type === 'trick_badge' ? () => win() : null;
-  elHintBtn.onclick = () => { SFX.tap(); showToast('💡 ' + data.hint); };
-
-  if (data.type === 'choice' || data.type === 'trick_text' || data.type === 'trick_badge') {
-    const grid = document.createElement('div');
-    grid.className = 'choices';
-    data.choices.forEach((c, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'btn';
-      btn.textContent = c;
-      btn.onclick = () => {
-        if (data.type === 'choice' && idx === data.ans) win();
-        else wrong('Ups! Kena jebakan, nyawa -1');
+  if (d.type === 'bomb_defuse') {
+    let left = d.sec || 8;
+    const panel = document.createElement('div'); panel.className = 'bomb-panel';
+    const timer = document.createElement('div'); timer.className = 'bomb-timer'; timer.textContent = `00:${String(left).padStart(2,'0')}`;
+    const wires = document.createElement('div'); wires.className = 'wires';
+    const colors = { MERAH:'#dc2626', BIRU:'#2563eb', KUNING:'#ca8a04', HIJAU:'#16a34a' };
+    Object.entries(colors).forEach(([name, hex]) => {
+      const b = document.createElement('button'); b.className = 'wire-btn'; b.style.background = hex; b.textContent = `✂️ ${name}`;
+      b.onclick = () => { if (name === d.wire) win(); else { wrong('💥 BOOM! Salah potong kabel!', true); renderLevel(); } };
+      wires.appendChild(b);
+    });
+    panel.appendChild(timer); panel.appendChild(wires); elArena.appendChild(panel);
+    activeLevelTimer = setInterval(() => {
+      left--;
+      timer.textContent = `00:${String(Math.max(0,left)).padStart(2,'0')}`;
+      if (left <= 0) { wrong('💥 Waktu habis! Bom meledak!', true); renderLevel(); }
+    }, 1000);
+  }
+  else if (d.type === 'assemble_parts') {
+    let idx = 0;
+    const slots = document.createElement('div'); slots.className = 'slots';
+    d.parts.forEach(p => { const s = document.createElement('div'); s.className='slot'; s.textContent=`[ ${p} ]`; slots.appendChild(s); });
+    const pool = document.createElement('div'); pool.className = 'code-row';
+    const shuffled = [...d.parts].sort(() => Math.random() - 0.5);
+    shuffled.forEach(p => {
+      const b = document.createElement('button'); b.className='btn'; b.textContent=`🔧 ${p}`;
+      b.onclick = () => {
+        if (p === d.parts[idx]) {
+          SFX.tap(); slots.children[idx].classList.add('filled'); slots.children[idx].textContent=`✅ ${p}`; b.disabled=true; idx++;
+          if (idx >= d.parts.length) win();
+        } else { wrong('Komponen tertukar!'); renderLevel(); }
       };
+      pool.appendChild(b);
+    });
+    elArena.appendChild(slots); elArena.appendChild(pool);
+  }
+  else if (d.type === 'radar_scan') {
+    let left = d.taps;
+    const ring = document.createElement('div'); ring.className='radar-ring'; ring.textContent=`📡 ${left}`;
+    ring.onclick = () => { SFX.tap(); left--; ring.textContent = left>0 ? `📡 ${left}` : '✅'; if (left<=0) win(); };
+    elArena.appendChild(ring);
+  }
+  else if (d.type === 'choice' || d.type === 'trick_text' || d.type === 'trick_badge' || d.type === 'fake_choice' || d.type === 'reverse_text') {
+    const grid = document.createElement('div'); grid.className = 'choices';
+    d.choices.forEach((c, i) => {
+      const btn = document.createElement('button'); btn.className='btn'; btn.textContent=c;
+      btn.onclick = () => { if ((d.type==='choice'||d.type==='fake_choice'||d.type==='reverse_text') && i===d.ans) win(); else wrong(); };
       grid.appendChild(btn);
     });
     elArena.appendChild(grid);
   }
-  else if (data.type === 'drag_cover') {
-    const target = document.createElement('button');
-    target.className = 'hidden-target';
-    target.textContent = data.target;
-    target.onclick = () => win();
-    elArena.appendChild(target);
-
-    const cover = document.createElement('div');
-    cover.className = 'cover-box';
-    cover.textContent = data.cover;
-    elArena.appendChild(cover);
-
-    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
-    cover.addEventListener('pointerdown', e => {
-      SFX.tap();
-      dragging = true;
-      sx = e.clientX - ox;
-      sy = e.clientY - oy;
-      cover.setPointerCapture(e.pointerId);
+  else if (d.type === 'seq_tap') {
+    let step = 0;
+    const row = document.createElement('div'); row.className='code-row';
+    d.items.forEach(val => {
+      const b = document.createElement('button'); b.className='code-pill'; b.textContent=val;
+      b.onclick = () => {
+        if (val === d.order[step]) { SFX.tap(); b.classList.add('active'); step++; if (step>=d.order.length) win(); }
+        else { wrong('Urutan salah!'); renderLevel(); }
+      };
+      row.appendChild(b);
     });
-    cover.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      ox = e.clientX - sx;
-      oy = e.clientY - sy;
-      cover.style.transform = `translate(${ox}px, ${oy}px)`;
-    });
-    cover.addEventListener('pointerup', () => { dragging = false; });
+    elArena.appendChild(row);
   }
-  else if (data.type === 'tap_multi') {
-    let left = data.count;
-    const btn = document.createElement('button');
-    btn.className = 'btn warn';
-    btn.style.fontSize = '46px';
-    btn.style.padding = '20px 36px';
-    btn.textContent = data.label;
-    const info = document.createElement('div');
-    info.style.fontSize = '14px';
-    info.style.color = '#94a3b8';
-    info.textContent = `Sisa ketukan: ${left}`;
-    btn.onclick = () => {
-      SFX.tap();
-      left--;
-      info.textContent = `Sisa ketukan: ${Math.max(0, left)}`;
-      if (left <= 0) win();
-    };
+  else if (d.type === 'fake_modal') {
+    const box = document.createElement('div');
+    box.style.cssText='width:100%;background:#090f1d;border:1px solid #ef4444;border-radius:14px;padding:14px;text-align:center;';
+    box.innerHTML='<div style="color:#f87171;font-weight:800;margin-bottom:8px;">⚠️ SYSTEM ERROR 0x404</div>';
+    const ok = document.createElement('button'); ok.className='btn bad'; ok.textContent='OK (Jebakan)'; ok.onclick=()=>wrong('Tombol palsu!');
+    const real = document.createElement('button'); real.className='btn ok'; real.style.marginTop='12px'; real.textContent='LANJUT ASLI'; real.onclick=()=>win();
+    box.appendChild(ok); elArena.appendChild(box); elArena.appendChild(real);
+  }
+  else if (d.type === 'toggle_win') {
+    let n = 0;
+    const sw = document.createElement('button'); sw.className='btn warn'; sw.textContent='🔌 Sakelar: OFF';
+    sw.onclick = () => { SFX.tap(); n++; sw.textContent = n>=3 ? '💡 ON' : `🔌 ${n}/3`; if(n>=3) win(); };
+    elArena.appendChild(sw);
+  }
+  else if (d.type === 'drag_cover') {
+    const target = document.createElement('button'); target.className='hidden-target'; target.textContent=d.target; target.onclick=()=>win();
+    const cover = document.createElement('div'); cover.className='cover-box'; cover.textContent=d.cover;
+    elArena.appendChild(target); elArena.appendChild(cover);
+    let sx=0,sy=0,ox=0,oy=0,drag=false;
+    cover.addEventListener('pointerdown', e => { SFX.tap(); drag=true; sx=e.clientX-ox; sy=e.clientY-oy; cover.setPointerCapture(e.pointerId); });
+    cover.addEventListener('pointermove', e => { if(!drag) return; ox=e.clientX-sx; oy=e.clientY-sy; cover.style.transform=`translate(${ox}px,${oy}px)`; });
+    cover.addEventListener('pointerup', () => { drag=false; });
+  }
+  else if (d.type === 'runaway') {
+    let hops = d.hops;
+    const btn = document.createElement('button'); btn.className='runaway-btn'; btn.textContent=d.label;
     elArena.appendChild(btn);
-    elArena.appendChild(info);
-  }
-  else if (data.type === 'long_press') {
-    const wrap = document.createElement('div');
-    wrap.className = 'hold-wrap';
-    const btn = document.createElement('button');
-    btn.className = 'btn primary';
-    btn.style.width = '100%';
-    btn.style.padding = '18px';
-    btn.textContent = data.label;
-    const bar = document.createElement('div');
-    bar.className = 'hold-bar';
-    const fill = document.createElement('div');
-    fill.className = 'hold-fill';
-    bar.appendChild(fill);
-    wrap.appendChild(btn);
-    wrap.appendChild(bar);
-    elArena.appendChild(wrap);
-
-    let pct = 0, iv = null;
-    const start = () => {
-      SFX.tap();
-      clearInterval(iv);
-      iv = setInterval(() => {
-        pct += 4;
-        fill.style.width = Math.min(100, pct) + '%';
-        if (pct >= 100) {
-          clearInterval(iv);
-          win();
-        }
-      }, 60);
-    };
-    const stop = () => {
-      clearInterval(iv);
-      if (pct < 100) {
-        pct = 0;
-        fill.style.width = '0%';
-      }
-    };
-    btn.addEventListener('pointerdown', start);
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointerleave', stop);
-  }
-  else if (data.type === 'runaway') {
-    let hops = data.hops;
-    const btn = document.createElement('button');
-    btn.className = 'runaway-btn';
-    btn.textContent = data.label;
-    elArena.appendChild(btn);
-
     btn.onclick = () => {
-      if (hops > 0) {
-        SFX.hop();
-        hops--;
-        const x = (Math.random() - 0.5) * 180;
-        const y = (Math.random() - 0.5) * 160;
-        btn.style.transform = `translate(${x}px, ${y}px)`;
-        showToast(hops === 0 ? 'Oke, aku nyerah!' : 'Wleee! Gagal kena!');
-      } else {
-        win();
-      }
+      if (hops > 0) { SFX.hop(); hops--; btn.style.transform=`translate(${(Math.random()-.5)*170}px,${(Math.random()-.5)*140}px)`; showToast('Kabur!'); }
+      else win();
     };
   }
 }
